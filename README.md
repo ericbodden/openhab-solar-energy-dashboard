@@ -8,36 +8,36 @@
 
 This add-on for openHAB shows where power is flowing right now and how much energy you generated, stored, used and exchanged with the grid, from a single day up to all years.
 
-## Why _this_ dashboard?
+### Why _this_ dashboard?
 
-### 🔌 Single-click install: No item mapping. No rules. No YAML
+#### 🔌 Single-click install: No item mapping. No rules. No YAML
 
 The dashboard finds your items by the channel they are linked to, whatever you called them.
 It does this for the [Modbus Sungrow binding](https://www.openhab.org/addons/bindings/modbus.sungrow/) and the [evcc binding](https://www.openhab.org/addons/bindings/evcc/). For any other system you pick the items once in the settings.
 
-### 📊 Live power flow _and_ the complete history
+#### 📊 Live power flow _and_ the complete history
 
 Not just an animated picture of this moment: browse power curves of any day and energy by week, month, year and in total, including how much of your power was your own.
 
-### 🎯 Numbers you can trust
+#### 🎯 Numbers you can trust
 
 Counter resets, daylight saving time, gaps, an inverter that was offline: the dashboard handles them.
 Estimates are marked with "≈", and what nobody recorded is shown as "–" instead of a made-up zero.
 On a real Sungrow system, energy calculated from hourly averages was within 0.2 % of the inverter's own total counters.
 
-### ⏪ Your past is already there
+#### ⏪ Your past is already there
 
 The history does not start on the day of the installation. The dashboard reads what your persistence service has stored, three years in about five minutes.
 
-### 🩺 Tells you what is missing
+#### 🩺 Tells you what is missing
 
 The setup check shows which item was found for each value, and names the channel to link if there is none.
 
-### 🏠 Local and read-only
+#### 🏠 Local and read-only
 
 The page only talks to your own openHAB. No cloud, no extra account, and no command is ever sent to your devices. Only an optional [daily-production notification](#evening-notification), which is off by default, uses the openHAB Cloud.
 
-### When this is not (yet) for you
+#### When this is not (yet) for you
 
 - You want detailed statistics about charging your car, costs or CO₂: use the interface of evcc.
 - You want to design every pixel yourself or embed the flow between other widgets: use a widget from the marketplace.
