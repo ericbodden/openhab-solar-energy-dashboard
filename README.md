@@ -59,7 +59,7 @@ The page only talks to your own openHAB. No cloud, no extra account, and no comm
 - **Dirty solar panels:** if you have an item that indicates the cleanliness of your panels in percent, the roof gets visibly dusty, and the dashboard tells you when cleaning is worthwhile and about how much energy the dirt costs a year. Because cleanliness estimation is highly setup-specific, this add-on does not calculate it itself; you need other means to do this.
 - **Adapts to the system:** parts without data are hidden, for example the battery
 - **Evening notification:** the solar energy of the day on your phone at sunset, if you want it
-- **Light and dark** following the Main UI, with **configurable colors**
+- **Light and dark** following the Main UI and the openHAB app, with **configurable colors**
 - **Made for every screen:** phones, desktops, and tablets on the wall. In landscape the picture or chart is shown beside the values, without scrolling: large on a tablet, compact on a phone that is turned
 - **English and German**
 

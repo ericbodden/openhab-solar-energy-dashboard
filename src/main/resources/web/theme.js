@@ -1,4 +1,5 @@
-// Before the first paint: the arrangement (see below) and light or dark by ?theme=light|dark, else the choice in the main UI, else the system setting.
+// Before the first paint: the arrangement (see below) and light or dark by ?theme=light|dark, else the choice in the main UI, else that of the openHAB app,
+// else the system setting.
 // Then the colours from the settings of the add-on, remembered from the last visit.
 (() => {
     const read = () => {
@@ -9,6 +10,10 @@
             if (["light", "dark"].includes(chosen)) return chosen;
             if (parent !== window) return parent.document.documentElement.classList.contains("dark") ? "dark" : "light";
         } catch { /* embedded in a page of another address */ }
+        try { // the Android app has a setting of its own, which the main UI follows, too
+            const app = window.OHApp?.preferDarkMode?.();
+            if (["light", "dark"].includes(app)) return app;
+        } catch { /* not the app */ }
         return null;
     };
     const apply = () => {
