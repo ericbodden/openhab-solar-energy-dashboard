@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 136">
+  <mask id="m"><path d="M0 0h96v96H0z" fill="#fff"/><path d="M31 49c3-12 11-13 17-1s14 11 17-1" fill="none" stroke="#000" stroke-width="7.500" stroke-linecap="round"/></mask>
+  <circle cx="48" cy="48" r="29" fill="#d9480f" mask="url(#m)"/>
+  <path d="M88.0 48.0L91.0 48.0 M76.3 76.3L78.4 78.4 M48.0 88.0L48.0 91.0 M19.7 76.3L17.6 78.4 M8.0 48.0L5.0 48.0 M19.7 19.7L17.6 17.6 M48.0 8.0L48.0 5.0 M76.3 19.7L78.4 17.6" stroke="#d9480f" stroke-width="9" stroke-linecap="round"/>
+</svg>
