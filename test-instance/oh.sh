@@ -21,7 +21,11 @@ wait_for() { # seconds, command
     local n=$1; shift
     for _ in $(seq "$n"); do "$@" >/dev/null 2>&1 && return 0; sleep 1
         [ -z "${STARTED:-}" ] || docker ps -q -f "name=^$NAME\$" | grep -q . || break; done
-    echo "Timeout: $*" >&2; docker logs --tail 40 "$NAME" >&2; return 1
+    echo "Timeout: $*" >&2
+    # what openHAB is doing: its log, and the stacks of all threads that belong to openHAB, the add-on or a lock
+    docker exec "$NAME" sh -c 'kill -3 $(pgrep -x java | head -1)' >&2 || true; sleep 2
+    docker logs "$NAME" 2>&1 | grep -v '^+' | grep -B 25 -E 'BLOCKED|openhab|deadlock' | tail -150 >&2 || true
+    tail -40 "$WORK/userdata/logs/openhab.log" >&2 || true; uptime >&2; df -h / | tail -1 >&2; return 1
 }
 console() { docker exec "$NAME" /openhab/runtime/bin/client -p habopen "$@" 2>&1; }
 
