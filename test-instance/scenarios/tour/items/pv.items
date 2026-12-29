@@ -1,0 +1,13 @@
+// For the video tour (video.mjs): the sungrow scenario with English names and a forecast
+Number:Power          Solar_Power       "Solar"            { channel="modbus:sungrow-inverter:br:wr:sg-overview#sg-total-dc-power" }
+Number:Power          Home_Power        "Home"             { channel="modbus:sungrow-inverter:br:wr:sg-load-information#sg-load-power" }
+Number:Power          Export_Power      "Export"           { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-export-power" }
+Number:Power          Battery_Power     "Battery"          { channel="modbus:sungrow-inverter:br:wr:sg-battery-information#sg-battery-power" }
+Number:Dimensionless  Battery_Level     "State of charge"  { channel="modbus:sungrow-inverter:br:wr:sg-battery-information#sg-battery-level" }
+Number:Energy         Solar_Total       "Solar total"      { channel="modbus:sungrow-inverter:br:wr:sg-overview#sg-total-pv-generation" }
+Number:Energy         Direct_Total      "Direct total"     { channel="modbus:sungrow-inverter:br:wr:sg-load-information#sg-total-direct-energy-consumption" }
+Number:Energy         Import_Total      "Import total"     { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-total-import-energy" }
+Number:Energy         Export_Total      "Export total"     { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-total-export-energy" }
+Number:Energy         Charge_Total      "Charge total"     { channel="modbus:sungrow-inverter:br:wr:sg-battery-information#sg-total-charge-energy" }
+Number:Energy         Discharge_Total   "Discharge total"  { channel="modbus:sungrow-inverter:br:wr:sg-battery-information#sg-total-battery-discharge-energy" }
+Number:Energy         Forecast_Today    "Forecast"         { channel="solarforecast:fs-site:site:energy-today" }

@@ -6,6 +6,8 @@
 
 This add-on for openHAB shows where power is flowing right now and how much energy you generated, stored, used and exchanged with the grid, from a single day up to all years.
 
+<img src="doc/tour.gif" alt="Tour of the dashboard with sample data: live view, curves of a day, months and years" width="300">
+
 | Now | Day | Year |
 |-----|-----|------|
 | ![Power flow in the house](doc/live.png) | ![Curves of a day](doc/day.png) | ![Bars of a year](doc/year.png) |

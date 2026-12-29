@@ -1,0 +1,13 @@
+!europe
+Solar_Power      pv              1     W
+Home_Power       home            1     W
+Export_Power     grid           -1     W
+Battery_Power    batteryUnsigned 1     W
+Battery_Level    soc             0.01
+Solar_Total      pvTotal         1     kWh
+Direct_Total     directTotal     1     kWh
+Import_Total     importTotal     1     kWh
+Export_Total     exportTotal     1     kWh
+Charge_Total     chargeTotal     1     kWh
+Discharge_Total  dischargeTotal  1     kWh
+Forecast_Today   forecast        1     kWh

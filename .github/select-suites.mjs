@@ -37,6 +37,7 @@ export const RULES = [
     [/^test-instance\/changes-only\.mjs$/, only("evcc")],
     [/^test-instance\/(fake-evcc|evcc-binding|evcc-demo|evcc-state|double)\.mjs$/, only("channels")],
     [/^test-instance\/(notification\.mjs$|fake-connector\/)/, only("notification")],
+    [/^test-instance\/(video\.mjs$|scenarios\/tour\/)/, NONE], // the video tour, a tool
     [/^test-instance\/scenarios\/sungrow\//, only("dashboard", "login", "notification")],
     [/^test-instance\/scenarios\/empty\//, only("login")],
     [/^test-instance\/scenarios\/nobattery\//, only("nobattery")],

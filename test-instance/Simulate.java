@@ -32,6 +32,7 @@ import org.rrd4j.core.Sample;
  * history <map file> <out folder> <days> <zone> | live <map file> <base url> <zone> [seconds]
  * Map file: item, column of the model, factor, unit. "!gap a b" leaves out the days from a to b days ago,
  * "!nobattery" and "!winterreset" (daily counters reset by standard time) change the model.
+ * "!europe" is for pictures: a house with a heat pump, clouds that move slowly, dull winters and sun yesterday and today.
  */
 public class Simulate {
     record Entry(String item, String column, double factor, String unit) {
@@ -40,6 +41,7 @@ public class Simulate {
     static final long START_TOTAL = 5000;
     final ZoneId zone;
     final boolean battery, winterReset;
+    boolean europe;
     double soc = 30, light, temperature;
     final Map<String, Double> total = new TreeMap<>(), day = new TreeMap<>(), counterDay = new TreeMap<>();
     LocalDate date, counterDate;
@@ -75,6 +77,15 @@ public class Simulate {
         double cooking = (h > 12 && h < 12.5) || (h > 18.5 && h < 19) ? 2600 : 0;
         double house = 320 + 90 * Math.sin(time / 540000.0) + (Math.floorMod(time / 60000, 95) < 14 ? 1100 : 0) + cooking;
         double car = date.getDayOfWeek().getValue() % 3 == 0 && h > 13 && h < 16 ? 4200 : 0;
+        double forecast = 9.5 * half * 1.27 * (0.35 + 0.65 * season) * 0.8;
+        if (europe) {
+            double clear = 0.8 * (0.35 + 0.65 * season) * weather(season);
+            double waves = 0.35 * (1 - weather(season)) * (1 + Math.sin(time / 1500000.0) * Math.sin(time / 610000.0));
+            pv = 9500 * clear * Math.pow(sun, 1.5) * (1 - waves);
+            forecast = 9.5 * clear * 2 * half * 0.556 * 1.04;
+            house = 300 + 60 * Math.sin(time / 540000.0) + (Math.floorMod(time / 60000, 170) < 25 ? 350 : 0) + cooking / 2
+                    + 850 * (1 - season) * (1 - season) * (1 + 0.25 * Math.sin(time / 2900000.0));
+        }
         double rest = pv - house - car, bat = 0;
         if (battery) {
             bat = rest > 0 && soc < 100 ? -Math.min(rest, 4000) : rest < 0 && soc > 6 ? Math.min(-rest, 4000) : 0;
@@ -105,17 +116,27 @@ public class Simulate {
         v.put("light", sun * 60000 * flicker * (0.4 + 0.6 * season) + (Math.abs(h - noon) < half + 0.6 ? 250 : 0));
         v.put("temperature", 2 + 17 * season + 5 * Math.sin((h - 9) / 24 * 2 * Math.PI));
         v.put("expected", 9500 * sun * (0.35 + 0.65 * season) * 0.8);
-        v.put("forecast", 9.5 * half * 1.27 * (0.35 + 0.65 * season) * 0.8);
+        v.put("forecast", forecast);
         v.put("cleanliness", 89.0);
         total.forEach((n, w) -> v.put(n + "Total", Math.floor(w * 10) / 10));
         flows.keySet().forEach(n -> v.put(n + "Day", Math.floor(counterDay.getOrDefault(n, 0.0) * 10) / 10));
         return v;
     }
 
+    /** How much of a clear day is left */
+    private double weather(double season) {
+        long age = java.time.temporal.ChronoUnit.DAYS.between(date, LocalDate.now(zone));
+        if (age <= 2) {
+            return age <= 1 ? 0.97 : 0.45;
+        }
+        double r = (cloud - 0.3) / 0.7;
+        return season * (0.35 + 0.65 * r) + (1 - season) * (0.1 + 0.9 * Math.pow(r, 1.6));
+    }
+
     public static void main(String[] a) throws Exception {
         List<Entry> entries = new ArrayList<>();
         int gapFrom = 0, gapTo = 0;
-        boolean battery = true, winterReset = false;
+        boolean battery = true, winterReset = false, europe = false;
         for (String line : Files.readAllLines(Path.of(a[1]))) {
             String[] p = line.trim().split("\\s+");
             if (line.startsWith("!gap")) {
@@ -125,16 +146,22 @@ public class Simulate {
                 battery = false;
             } else if (line.startsWith("!winterreset")) {
                 winterReset = true;
+            } else if (line.startsWith("!europe")) {
+                europe = true;
             } else if (p.length >= 3) {
                 entries.add(new Entry(p[0], p[1], Double.parseDouble(p[2]), p.length > 3 ? p[3] : ""));
             }
         }
         if (a[0].equals("history")) {
             ZoneId zone = ZoneId.of(a[4]);
-            history(new Simulate(zone, battery, winterReset), entries, Path.of(a[2]), Integer.parseInt(a[3]), gapFrom, gapTo, zone);
+            Simulate model = new Simulate(zone, battery, winterReset);
+            model.europe = europe;
+            history(model, entries, Path.of(a[2]), Integer.parseInt(a[3]), gapFrom, gapTo, zone);
         } else {
             ZoneId zone = ZoneId.of(a[3]);
-            live(new Simulate(zone, battery, winterReset), entries, a[2], Integer.parseInt(a.length > 4 ? a[4] : "3600"), zone);
+            Simulate model = new Simulate(zone, battery, winterReset);
+            model.europe = europe;
+            live(model, entries, a[2], Integer.parseInt(a.length > 4 ? a[4] : "3600"), zone);
         }
     }
 
