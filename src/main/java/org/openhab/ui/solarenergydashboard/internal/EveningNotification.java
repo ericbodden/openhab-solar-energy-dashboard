@@ -48,7 +48,7 @@ public class EveningNotification {
     private final LocationProvider location;
     private final LocaleProvider locale;
     private final TranslationProvider translation;
-    private final StartLevelService startLevel;
+    private final Startup startup;
     private final EveningSchedule schedule;
     private final ScheduledExecutorService scheduler = ThreadPoolManager
             .getScheduledPool(ThreadPoolManager.THREAD_POOL_NAME_COMMON);
@@ -64,7 +64,7 @@ public class EveningNotification {
         this.location = location;
         this.locale = locale;
         this.translation = translation;
-        this.startLevel = startLevel;
+        startup = new Startup(startLevel);
         this.schedule = new EveningSchedule(storage.getStorage(EnergyService.PID + ".notification", EveningNotification.class.getClassLoader()));
         job = scheduler.scheduleWithFixedDelay(this::run, SECONDS, SECONDS, TimeUnit.SECONDS);
     }
@@ -76,7 +76,7 @@ public class EveningNotification {
 
     private void run() {
         try {
-            if (startLevel.getStartLevel() >= StartLevelService.STARTLEVEL_COMPLETE) {
+            if (startup.isComplete()) {
                 check(ZonedDateTime.now(energy.zone()));
             }
         } catch (RuntimeException e) {

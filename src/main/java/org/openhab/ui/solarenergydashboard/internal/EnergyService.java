@@ -95,7 +95,7 @@ public class EnergyService {
     private final PersistenceServiceRegistry persistence;
     private final PersistenceServiceConfigurationRegistry persistenceConfig;
     private final TimeZoneProvider timeZone;
-    private final StartLevelService startLevel;
+    private final Startup startup;
     private final Storage<String> storage;
     private final ScheduledExecutorService scheduler = ThreadPoolManager
             .getScheduledPool(ThreadPoolManager.THREAD_POOL_NAME_COMMON);
@@ -127,7 +127,7 @@ public class EnergyService {
         this.persistence = persistence;
         this.persistenceConfig = persistenceConfig;
         this.timeZone = timeZone;
-        this.startLevel = startLevel;
+        startup = new Startup(startLevel);
         this.settings = Settings.of(config);
         this.storage = storageService.getStorage(PID + ".days", EnergyService.class.getClassLoader());
         load();
@@ -202,7 +202,7 @@ public class EnergyService {
     /** Whether there is a history of an item. The answer is kept for a while, as it needs queries. */
     private boolean isStored(String item, DashboardRole role) {
         QueryablePersistenceService service = persistenceService();
-        if (service == null || startLevel.getStartLevel() < StartLevelService.STARTLEVEL_COMPLETE) {
+        if (service == null || !startup.isComplete()) {
             return false;
         }
         String key = service.getId() + " " + item;
@@ -424,7 +424,7 @@ public class EnergyService {
     private void run() {
         long wait = doneOn == null ? 10 : 60;
         try {
-            boolean started = startLevel.getStartLevel() >= StartLevelService.STARTLEVEL_COMPLETE;
+            boolean started = startup.isComplete();
             if (!started) {
                 loading = true; // until then nobody knows whether there is a history
             } // afterwards only step() decides, or requests in between would find the history complete
