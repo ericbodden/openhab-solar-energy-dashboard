@@ -128,7 +128,7 @@ export const bar = (share) => {
 };
 
 export const keyFigures = (el, w) => {
-    const today = w.today, rough = (k) => today?.estimated?.includes(k), home = today?.home ?? null, own = home > 0 ? (1 - today.import / home) * 100 : null;
+    const today = w.today, rough = (k) => today?.estimated?.includes(k), home = today?.unknown?.includes("home") ? null : today?.home ?? null, own = home > 0 ? (1 - today.import / home) * 100 : null;
     const row = (color, name, value, share, small) => `<div class="figure" style="--color:var(--${color})"><p><span>${name}</span><b>${value}</b></p>${bar(share)}<small>${small}</small></div>`;
     const b = w.battery || 0;
     const percent = (v) => (v === null ? "–" : `${num(v, 0)} %`);

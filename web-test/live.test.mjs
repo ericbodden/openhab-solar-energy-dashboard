@@ -19,6 +19,11 @@ test("a bar above 100 % is split where 100 % was", () => {
     for (const share of [0, 42, 100, null, undefined, NaN, -3]) assert.doesNotMatch(bar(share), /split/);
     assert.deepEqual(widths(bar(-3)), [0]);
 });
+test("what the home used is not shown if a part of it was not recorded", () => {
+    const [, , home] = figures({ today: { pv: 3.1, export: 0, import: 1, home: 1, unknown: ["discharge", "home"] } });
+    assert.match(home, /<b>–<\/b>/);
+    assert.doesNotMatch(home, /self/);
+});
 test("only a beaten forecast splits the bar", () => {
     const [battery, solar, home] = figures({});
     assert.deepEqual(widths(solar), [67.7]);

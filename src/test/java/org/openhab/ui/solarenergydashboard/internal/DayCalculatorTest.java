@@ -22,6 +22,7 @@ class DayCalculatorTest {
     private static class Fake implements DayCalculator.Source {
         final Map<DashboardRole, List<Sample>> counters = new EnumMap<>(DashboardRole.class);
         final Map<DashboardRole, List<Sample>> power = new EnumMap<>(DashboardRole.class);
+        boolean item, before;
 
         Fake with(DashboardRole role, double begin, double end) {
             List<Sample> list = new ArrayList<>();
@@ -44,6 +45,11 @@ class DayCalculatorTest {
         @Override
         public List<Sample> counter(DashboardRole role, long from, long to) {
             return counters.get(role);
+        }
+
+        @Override
+        public boolean expected(DashboardRole role, long from, boolean closed) {
+            return role == BATTERY && item && (!closed || before);
         }
 
         @Override
@@ -173,6 +179,42 @@ class DayCalculatorTest {
         assertEquals(2.4, day.charge, 0.01);
         assertEquals(12, day.home, 0.01);
         assertEquals(List.of("charge", "direct", "export", "home", "pv"), day.estimated);
+    }
+
+    @Test
+    void aBatteryNobodyRecordedIsNotZero() {
+        Fake fake = new Fake().with(PV, 1000).with(GRID, 500);
+        fake.item = true;
+        DayRecord today = DayCalculator.compute(fake, true, 0, DAY, false);
+        assertEquals(List.of("charge", "discharge", "home"), today.unknown);
+        assertEquals(24, today.pv);
+        assertEquals(12, today.imported);
+        // a day that is over: only if there was a battery before
+        assertNull(DayCalculator.compute(fake, true, 0, DAY, true).unknown);
+        fake.before = true;
+        assertEquals(List.of("charge", "discharge", "home"), DayCalculator.compute(fake, true, 0, DAY, true).unknown);
+        // the power of the home is known without the balance
+        DayRecord measured = DayCalculator.compute(fake.with(HOME, 1500), true, 0, DAY, true);
+        assertEquals(List.of("charge", "discharge"), measured.unknown);
+        assertEquals(36, measured.home);
+    }
+
+    @Test
+    void anIdleBatteryAndNoBatteryAreZero() {
+        Fake fake = new Fake().with(PV, 1000).with(GRID, 500).with(BATTERY, 0);
+        fake.item = fake.before = true;
+        DayRecord idle = DayCalculator.compute(fake, true, 0, DAY, true);
+        assertNull(idle.unknown);
+        assertEquals(36, idle.home);
+        DayRecord none = DayCalculator.compute(new Fake().with(PV, 1000).with(GRID, 500), false, 0, DAY, false);
+        assertNull(none.unknown);
+        assertEquals(36, none.home);
+        // in winter the daily counter may stand at zero all day
+        fake.power.remove(BATTERY);
+        assertNull(DayCalculator.compute(fake.with(CHARGE_DAY, 0, 0).with(DISCHARGE_DAY, 0, 0), true, 0, DAY, true).unknown);
+        fake.counters.clear();
+        // just after midnight nothing can be stored yet
+        assertNull(DayCalculator.compute(fake, true, 0, 2 * 60_000, false).unknown);
     }
 
     @Test

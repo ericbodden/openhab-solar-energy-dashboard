@@ -26,6 +26,12 @@ final class DayCalculator {
         @Nullable
         List<Sample> power(DashboardRole role, long from, long to);
 
+        /**
+         * Whether values of the role should exist: there is an item, and for a day that is over it had values shortly before.
+         * Without that condition all days before a battery was installed would be incomplete.
+         */
+        boolean expected(DashboardRole role, long from, boolean closed);
+
         /** Start of the day a time belongs to, moved by a number of days */
         long midnight(long time, int days);
     }
@@ -61,7 +67,16 @@ final class DayCalculator {
         Double discharge = battery ? energy("discharge", DashboardRole.DISCHARGE_TOTAL, DashboardRole.DISCHARGE_DAY, DashboardRole.BATTERY, plus) : null;
         Double direct = energy("direct", DashboardRole.DIRECT_TOTAL, DashboardRole.DIRECT_DAY, null, plus);
         Double home = null;
-        if (pv == null || imported == null) { // no balance possible
+        // The battery exists, but nobody recorded it: that is not the same as zero
+        if (battery && to - from > 5 * EnergyMath.MINUTE && batteryExpected()) {
+            if (charge == null && !recorded(DashboardRole.CHARGE_TOTAL, DashboardRole.CHARGE_DAY)) {
+                unknown.add("charge");
+            }
+            if (discharge == null && !recorded(DashboardRole.DISCHARGE_TOTAL, DashboardRole.DISCHARGE_DAY)) {
+                unknown.add("discharge");
+            }
+        }
+        if (pv == null || imported == null || discharge == null && unknown.contains("discharge")) { // no balance possible
             home = energy("home", null, null, DashboardRole.HOME, plus);
         }
         if (!any) {
@@ -107,6 +122,22 @@ final class DayCalculator {
         day.estimated = estimated.isEmpty() ? null : List.copyOf(estimated);
         day.complete = closed && complete;
         return day;
+    }
+
+    /** Whether a counter had values on this day, even if it stood at zero */
+    private boolean recorded(DashboardRole... counters) {
+        for (DashboardRole role : counters) {
+            List<Sample> samples = source.counter(role, from, to);
+            if (samples != null && samples.stream().anyMatch(s -> s.time() > from && s.time() <= to)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean batteryExpected() {
+        return List.of(DashboardRole.BATTERY, DashboardRole.CHARGE_TOTAL, DashboardRole.DISCHARGE_TOTAL, DashboardRole.CHARGE_DAY,
+                DashboardRole.DISCHARGE_DAY).stream().anyMatch(role -> source.expected(role, from, closed));
     }
 
     private @Nullable Double energy(String name, @Nullable DashboardRole total, @Nullable DashboardRole daily, @Nullable DashboardRole power,

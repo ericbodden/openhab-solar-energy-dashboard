@@ -94,6 +94,12 @@ class History implements DayCalculator.Source {
     }
 
     @Override
+    public boolean expected(DashboardRole role, long from, boolean closed) {
+        Assignment a = roles.items().get(role);
+        return a != null && (!closed || nearest(a.items().get(0), role.kind, from - SEARCH, from, Ordering.DESCENDING) != null);
+    }
+
+    @Override
     public long midnight(long time, int days) {
         return Instant.ofEpochMilli(time).atZone(zone).toLocalDate().plusDays(days).atStartOfDay(zone).toInstant()
                 .toEpochMilli();

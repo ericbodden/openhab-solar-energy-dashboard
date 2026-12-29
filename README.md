@@ -275,7 +275,7 @@ The add-on consists of a web page and a small service inside openHAB. The browse
    1. the growth of a total counter,
    1. the growth of a daily counter, wherever its reset happens,
    1. the stored power, added up over the day. Such values are marked with "≈".
-1. **Gaps:** If a total counter has grown while nothing was recorded, the days before and after the gap keep what was measured on them. Only the rest is spread evenly over the days in between and marked with "≈". This also applies if the inverter was offline and openHAB kept storing its last value. Values that nobody recorded are shown as "–", not as zero.
+1. **Gaps:** If a total counter has grown while nothing was recorded, the days before and after the gap keep what was measured on them. Only the rest is spread evenly over the days in between and marked with "≈". This also applies if the inverter was offline and openHAB kept storing its last value. Values that nobody recorded are shown as "–", not as zero. For a battery this applies as soon as it had stored values before, so the time before it was installed still counts as zero.
 1. **Storage:** Closed days are kept by the add-on and not read again. They are only recalculated if other items or another persistence service are used.
 
 Days begin and end at midnight in the time zone set in openHAB, even if the browser is in another one.

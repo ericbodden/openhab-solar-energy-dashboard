@@ -57,7 +57,7 @@ public class EnergyService {
     static final String PID = "org.openhab.solarenergydashboard";
 
     /** Raise it when the calculation changes, then all days are computed again. */
-    private static final int CALCULATION = 10;
+    private static final int CALCULATION = 11;
     private static final String META = "progress";
     /** Prefix of the entries that remember which item is used for a channel */
     private static final String ITEM_OF = "item:";
