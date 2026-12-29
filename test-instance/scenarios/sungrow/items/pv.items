@@ -1,0 +1,12 @@
+// Names are arbitrary on purpose: the add-on must find the items by their channel.
+Number:Power          Dach_Ost_West     "Solar"            { channel="modbus:sungrow-inverter:br:wr:sg-overview#sg-total-dc-power" }
+Number:Power          Verbrauch         "House"            { channel="modbus:sungrow-inverter:br:wr:sg-load-information#sg-load-power" }
+Number:Power          Zaehler_raus      "Export"           { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-export-power" }
+Number:Power          Speicher_P        "Battery"          { channel="modbus:sungrow-inverter:br:wr:sg-battery-information#sg-battery-power" }
+Number:Dimensionless  Speicher_Stand    "State of charge"  { channel="modbus:sungrow-inverter:br:wr:sg-battery-information#sg-battery-level" }
+Number:Energy         Z_pv              "PV total"         { channel="modbus:sungrow-inverter:br:wr:sg-overview#sg-total-pv-generation" }
+Number:Energy         Z_direkt          "Direct total"     { channel="modbus:sungrow-inverter:br:wr:sg-load-information#sg-total-direct-energy-consumption" }
+Number:Energy         Z_rein            "Import total"     { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-total-import-energy" }
+Number:Energy         Z_raus            "Export total"     { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-total-export-energy" }
+Number:Energy         Z_laden           "Charge total"     { channel="modbus:sungrow-inverter:br:wr:sg-battery-information#sg-total-charge-energy" }
+Number:Energy         Z_entladen        "Discharge total"  { channel="modbus:sungrow-inverter:br:wr:sg-battery-information#sg-total-battery-discharge-energy" }

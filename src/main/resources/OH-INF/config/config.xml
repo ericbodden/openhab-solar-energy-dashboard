@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<config-description:config-descriptions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:config-description="https://openhab.org/schemas/config-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/config-description/v1.0.0 https://openhab.org/schemas/config-description-1.0.0.xsd">
+
+	<config-description uri="ui:solarenergydashboard">
+		<parameter-group name="source">
+			<label>General</label>
+			<description>Items linked to the Sungrow or evcc binding are found automatically. Everything here is optional.</description>
+		</parameter-group>
+		<parameter-group name="power">
+			<label>Power Items</label>
+			<description>Only needed for items that are not found automatically.</description>
+		</parameter-group>
+		<parameter-group name="extra">
+			<label>Extras</label>
+			<description>Forecast, weather and cleanliness.</description>
+		</parameter-group>
+		<parameter-group name="color">
+			<label>Colors</label>
+			<description>Colors of the curves and flows, separately for the light and the dark theme.</description>
+		</parameter-group>
+		<parameter-group name="notification">
+			<label>Notification</label>
+			<description>The solar energy of the day on your phone, sent at sunset. Needs the openHAB Cloud Connector and the openHAB app.</description>
+		</parameter-group>
+		<parameter-group name="total">
+			<label>Total Counters</label>
+			<description>Energy counters that never start again. The most accurate source for the history.</description>
+			<advanced>true</advanced>
+		</parameter-group>
+		<parameter-group name="day">
+			<label>Daily Counters</label>
+			<description>Energy counters that start at zero every day. Only used without a total counter.</description>
+			<advanced>true</advanced>
+		</parameter-group>
+		<parameter name="source" type="text" groupName="source">
+			<label>Source</label>
+			<description>Which binding delivers the values.</description>
+			<default>auto</default>
+			<options>
+				<option value="auto">Automatic</option>
+				<option value="sungrow">Sungrow</option>
+				<option value="evcc">evcc</option>
+				<option value="manual">Only the items chosen below</option>
+			</options>
+		</parameter>
+		<parameter name="persistence" type="text" groupName="source">
+			<context>persistenceService</context>
+			<label>Persistence Service</label>
+			<description>Where the history is read from. Empty: the default service.</description>
+		</parameter>
+		<parameter name="peakPower" type="decimal" groupName="source" min="0">
+			<label>Peak Power in kWp</label>
+			<description>Needed to recognise snow on the modules (experimental).</description>
+		</parameter>
+		<parameter name="gridSign" type="text" groupName="source">
+			<label>Positive Grid Power Means</label>
+			<description>Automatic: as the binding defines it, import for items chosen by hand.</description>
+			<default>auto</default>
+			<options>
+				<option value="auto">Automatic</option>
+				<option value="import">Import from the grid</option>
+				<option value="export">Feed-in to the grid</option>
+			</options>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="batterySign" type="text" groupName="source">
+			<label>Positive Battery Power Means</label>
+			<description>Automatic: as the binding defines it, discharging for items chosen by hand. If the item has no usable sign, the direction can be calculated from solar, grid and home.</description>
+			<default>auto</default>
+			<options>
+				<option value="auto">Automatic</option>
+				<option value="discharge">Discharging</option>
+				<option value="charge">Charging</option>
+				<option value="balance">Nothing, calculate the direction</option>
+			</options>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="pv" type="text" groupName="power">
+			<context>item</context>
+			<label>Solar Power</label>
+			<description>Item with the power of the solar modules.</description>
+		</parameter>
+		<parameter name="home" type="text" groupName="power">
+			<context>item</context>
+			<label>Home Power</label>
+			<description>Item with the power the home uses, including the car. Without it, home is calculated from solar, grid and battery.</description>
+		</parameter>
+		<parameter name="grid" type="text" groupName="power">
+			<context>item</context>
+			<label>Grid Power</label>
+			<description>Item with the power at the grid meter.</description>
+		</parameter>
+		<parameter name="battery" type="text" groupName="power">
+			<context>item</context>
+			<label>Battery Power</label>
+			<description>Item with the power of the battery.</description>
+		</parameter>
+		<parameter name="soc" type="text" groupName="power">
+			<context>item</context>
+			<label>State of Charge</label>
+			<description>Item with the state of charge of the battery.</description>
+		</parameter>
+		<parameter name="car" type="text" groupName="power">
+			<context>item</context>
+			<label>Car Charging Power</label>
+			<description>Item with the charging power of the car.</description>
+		</parameter>
+		<parameter name="pvTotal" type="text" groupName="total">
+			<context>item</context>
+			<label>Solar Total</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="directTotal" type="text" groupName="total">
+			<context>item</context>
+			<label>Direct Use Total</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="importTotal" type="text" groupName="total">
+			<context>item</context>
+			<label>Grid Import Total</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="exportTotal" type="text" groupName="total">
+			<context>item</context>
+			<label>Grid Feed-in Total</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="chargeTotal" type="text" groupName="total">
+			<context>item</context>
+			<label>Battery Charge Total</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="dischargeTotal" type="text" groupName="total">
+			<context>item</context>
+			<label>Battery Discharge Total</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="pvDay" type="text" groupName="day">
+			<context>item</context>
+			<label>Solar Today</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="directDay" type="text" groupName="day">
+			<context>item</context>
+			<label>Direct Use Today</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="importDay" type="text" groupName="day">
+			<context>item</context>
+			<label>Grid Import Today</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="exportDay" type="text" groupName="day">
+			<context>item</context>
+			<label>Grid Feed-in Today</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="chargeDay" type="text" groupName="day">
+			<context>item</context>
+			<label>Battery Charge Today</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="dischargeDay" type="text" groupName="day">
+			<context>item</context>
+			<label>Battery Discharge Today</label>
+			<advanced>true</advanced>
+		</parameter>
+		<parameter name="forecast" type="text" groupName="extra">
+			<context>item</context>
+			<label>Solar Forecast Today</label>
+			<description>Item with the energy forecast for the whole day.</description>
+		</parameter>
+		<parameter name="expected" type="text" groupName="extra">
+			<context>item</context>
+			<label>Solar Power Expected Now</label>
+			<description>Item with the solar power forecast for this moment. Used to show clouds.</description>
+		</parameter>
+		<parameter name="light" type="text" groupName="extra">
+			<context>item</context>
+			<label>Brightness</label>
+			<description>Item with the brightness outside. Used to show sun, clouds and snow.</description>
+		</parameter>
+		<parameter name="temperature" type="text" groupName="extra">
+			<context>item</context>
+			<label>Temperature</label>
+			<description>Item with the temperature outside. Used to show snow (experimental).</description>
+		</parameter>
+		<parameter name="cleanliness" type="text" groupName="extra">
+			<context>item</context>
+			<label>Cleanliness of the Modules</label>
+			<description>Item with a percentage. Below 98 % the modules look dusty.</description>
+		</parameter>
+		<parameter name="color.light.pv" type="text" groupName="color" pattern="#[0-9a-fA-F]{6}">
+			<context>color</context>
+			<label>Solar (Light Theme)</label>
+			<default>#c8400a</default>
+		</parameter>
+		<parameter name="color.light.home" type="text" groupName="color" pattern="#[0-9a-fA-F]{6}">
+			<context>color</context>
+			<label>Home (Light Theme)</label>
+			<default>#b89600</default>
+		</parameter>
+		<parameter name="color.light.grid" type="text" groupName="color" pattern="#[0-9a-fA-F]{6}">
+			<context>color</context>
+			<label>Grid (Light Theme)</label>
+			<default>#2f6fd6</default>
+		</parameter>
+		<parameter name="color.light.battery" type="text" groupName="color" pattern="#[0-9a-fA-F]{6}">
+			<context>color</context>
+			<label>Battery (Light Theme)</label>
+			<default>#12805f</default>
+		</parameter>
+		<parameter name="color.dark.pv" type="text" groupName="color" pattern="#[0-9a-fA-F]{6}">
+			<context>color</context>
+			<label>Solar (Dark Theme)</label>
+			<default>#d9480f</default>
+		</parameter>
+		<parameter name="color.dark.home" type="text" groupName="color" pattern="#[0-9a-fA-F]{6}">
+			<context>color</context>
+			<label>Home (Dark Theme)</label>
+			<default>#b89b00</default>
+		</parameter>
+		<parameter name="color.dark.grid" type="text" groupName="color" pattern="#[0-9a-fA-F]{6}">
+			<context>color</context>
+			<label>Grid (Dark Theme)</label>
+			<default>#4d86e8</default>
+		</parameter>
+		<parameter name="color.dark.battery" type="text" groupName="color" pattern="#[0-9a-fA-F]{6}">
+			<context>color</context>
+			<label>Battery (Dark Theme)</label>
+			<default>#12936f</default>
+		</parameter>
+		<parameter name="notification" type="boolean" groupName="notification">
+			<label>Evening Notification</label>
+			<description>Tapping it opens the dashboard. Without a location in the regional settings it is sent at 20:00.</description>
+			<default>false</default>
+		</parameter>
+		<parameter name="notificationRecipients" type="text" groupName="notification">
+			<label>Recipients</label>
+			<description>E-mail addresses of myopenHAB users, separated by commas. Empty: everybody who uses this openHAB.</description>
+		</parameter>
+	</config-description>
+</config-description:config-descriptions>

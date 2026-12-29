@@ -1,0 +1,9 @@
+// Real evcc in demo mode with the real binding. evcc-demo.mjs approves the discovered things.
+Number:Power          d1  { channel="evcc:site:demo:site:site-pv-power" }
+Number:Power          d2  { channel="evcc:site:demo:site:site-grid-power" }
+Number:Energy         d3  { channel="evcc:site:demo:site:site-pv-energy" }
+Number:Power          d4  { channel="evcc:battery:demo:basement:battery-power" }
+Number:Dimensionless  d5  { channel="evcc:battery:demo:basement:battery-soc" }
+Number:Power          d6  { channel="evcc:loadpoint:demo:carport:loadpoint-charge-power" }
+Number:Power          d7  { channel="evcc:loadpoint:demo:garage:loadpoint-charge-power" }
+Number:Power          d8  { channel="evcc:heating:demo:heat-pump:loadpoint-charge-power" }

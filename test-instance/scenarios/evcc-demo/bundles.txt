@@ -1,0 +1,1 @@
+addons/bundles/org.openhab.binding.evcc

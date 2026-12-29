@@ -1,0 +1,3 @@
+// Second items at the same channels, first by name but without history
+Number:Power   A_Solar  { channel="modbus:sungrow-inverter:br:wr:sg-overview#sg-total-dc-power" }
+Number:Energy  A_Total  { channel="modbus:sungrow-inverter:br:wr:sg-overview#sg-total-pv-generation" }

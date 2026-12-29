@@ -1,0 +1,9 @@
+// evcc only: no home item on purpose, evcc leaves the car out of its home power
+Number:Power          e1  { channel="evcc:site:server:site:site-pv-power" }
+Number:Power          e2  { channel="evcc:site:server:site:site-grid-power" }
+Number:Power          e3  { channel="evcc:site:server:site:site-battery-power" }
+Number:Dimensionless  e4  { channel="evcc:site:server:site:site-battery-soc", unit="%" }
+Number:Power          e5  { channel="evcc:site:server:site:site-home-power" }
+Number:Energy         e6  { channel="evcc:site:server:site:site-pv-energy" }
+Number:Energy         e7  { channel="evcc:site:server:site:site-grid-energy" }
+Number:Power          e8  { channel="evcc:loadpoint:server:garage:loadpoint-charge-power" }

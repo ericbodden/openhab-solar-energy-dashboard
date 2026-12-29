@@ -1,0 +1,8 @@
+// Sungrow without battery, daily counters only, German plain names; the inverter ignores daylight saving time
+Number:Power   PV_jetzt   { channel="modbus:sungrow-inverter:br:wr:sg-overview#sg-total-dc-power" }
+Number:Power   Last       { channel="modbus:sungrow-inverter:br:wr:sg-load-information#sg-load-power" }
+Number:Power   Netz       { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-export-power" }
+Number:Energy  PV_heute   { channel="modbus:sungrow-inverter:br:wr:sg-overview#sg-daily-pv-generation" }
+Number:Energy  Direkt     { channel="modbus:sungrow-inverter:br:wr:sg-load-information#sg-daily-direct-energy-consumption" }
+Number:Energy  Bezug      { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-daily-import-energy" }
+Number:Energy  Einspeis   { channel="modbus:sungrow-inverter:br:wr:sg-grid-information#sg-daily-export-energy" }

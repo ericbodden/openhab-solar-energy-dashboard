@@ -1,0 +1,123 @@
+name: CI
+# Pull requests and pushes to main run the tests their changes can affect, see select-suites.mjs.
+# "Run workflow" runs everything, or what has changed since a given commit. Releases always run everything.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Only test what has changed since this commit or branch (empty = everything)
+        required: false
+        default: ""
+  workflow_call:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  select:
+    name: Select tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      build: ${{ steps.select.outputs.build }}
+      suites: ${{ steps.select.outputs.suites }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: select
+        env:
+          # in a release the event is the push of a tag, whose base is empty
+          BASE: ${{ github.event.pull_request.base.sha || inputs.base || (github.ref == 'refs/heads/main' && github.event.before) || '' }}
+        run: |
+          node .github/select-suites.mjs "$BASE" HEAD | tee -a "$GITHUB_OUTPUT"
+          { echo "Tests for this change:"; tail -n 2 "$GITHUB_OUTPUT"; } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build and unit tests
+    needs: select
+    if: needs.select.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test web-test/*.mjs
+      - run: mvn -B -ntp verify
+      - name: Show bundle manifest and components
+        run: unzip -p target/*.jar META-INF/MANIFEST.MF; unzip -l target/*.jar; unzip -p target/*.jar 'OSGI-INF/*.xml'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: solarenergydashboard-jar
+          path: target/*.jar
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: unit-test-reports
+          path: target/surefire-reports
+
+  openhab:
+    name: openHAB (${{ matrix.suite }})
+    needs: [select, build]
+    if: needs.select.outputs.suites != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.select.outputs.suites) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: solarenergydashboard-jar
+          path: target
+      - uses: actions/cache@v4
+        with:
+          path: test-instance/work/cache
+          key: openhab-bundles-5.3.0-${{ hashFiles('test-instance/scenarios/*/bundles.txt') }}
+      - name: Install browser
+        if: matrix.suite != 'channels'
+        run: npm install --no-save --no-package-lock playwright@1.63.0 && npx playwright install --with-deps chromium
+      - run: test-instance/ci.sh ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: report-${{ matrix.suite }}
+          path: test-instance/work/report
+          if-no-files-found: ignore
+          retention-days: 14
+
+  result:
+    name: CI result
+    # The one check to require for merging: green if everything that was needed has passed, skipped jobs included.
+    if: always()
+    needs: [select, build, openhab]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All needed tests passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "select, build, openhab: $RESULTS"
+          case " $RESULTS " in *" failure "*|*" cancelled "*) exit 1 ;; esac

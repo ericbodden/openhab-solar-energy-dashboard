@@ -1,0 +1,33 @@
+// Opens the settings of the add-on in the main UI, changes a colour there and checks the page. node settings.mjs <base> <folder>
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { signedInPage } from "./signin.mjs";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const [base, folder] = process.argv.slice(2);
+mkdirSync(folder, { recursive: true });
+const browser = await chromium.launch();
+const page = await signedInPage(browser, base, { viewport: { width: 1000, height: 1000 }, locale: "en-US" });
+// follow the link of the setup check
+await page.goto(`${base}/solarenergydashboard/index.html?lang=en`);
+await page.click("#check");
+await page.click("a.settings");
+await page.waitForTimeout(3500);
+console.log("settings page:", page.url());
+await page.screenshot({ path: `${folder}/settings.png` });
+const colors = page.locator("input[type=color]");
+await colors.first().waitFor({ state: "attached", timeout: 60000 });
+console.log("colour pickers:", await colors.count(), await colors.first().inputValue());
+await colors.first().scrollIntoViewIfNeeded();
+await page.screenshot({ path: `${folder}/settings-colors.png` });
+await colors.first().fill("#8000ff");
+await page.waitForTimeout(500);
+await page.getByText("Save", { exact: false }).first().click();
+await page.waitForTimeout(2500);
+await page.goto(`${base}/solarenergydashboard/index.html?lang=en&theme=light`);
+await page.waitForTimeout(2000);
+const pv = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--pv"));
+await page.screenshot({ path: `${folder}/recolored.png` });
+console.log("solar colour on the page:", pv);
+assert.equal(pv.trim(), "#8000ff");
+await browser.close();

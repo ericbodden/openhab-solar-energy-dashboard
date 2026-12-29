@@ -1,0 +1,12 @@
+!gap 160 156
+Dach_Ost_West  pv              1     W
+Verbrauch      home            1     W
+Zaehler_raus   grid           -1     W
+Speicher_P     batteryUnsigned 1     W
+Speicher_Stand soc             0.01
+Z_pv           pvTotal         1     kWh
+Z_direkt       directTotal     1     kWh
+Z_rein         importTotal     1     kWh
+Z_raus         exportTotal     1     kWh
+Z_laden        chargeTotal     1     kWh
+Z_entladen     dischargeTotal  1     kWh

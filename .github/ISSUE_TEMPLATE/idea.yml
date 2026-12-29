@@ -1,0 +1,10 @@
+name: Idea or other system
+description: Suggest a feature or support for another binding
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see, and what for?
+      description: For another binding, please list its channels for solar, grid, battery and home, and what a positive value means.
+    validations:
+      required: true

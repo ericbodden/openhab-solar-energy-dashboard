@@ -1,0 +1,9 @@
+!nobattery
+!winterreset
+PV_jetzt  pv         1    W
+Last      home       1    W
+Netz      grid       -1   W
+PV_heute  pvDay      1    kWh
+Direkt    directDay  1    kWh
+Bezug     importDay  1    kWh
+Einspeis  exportDay  1    kWh

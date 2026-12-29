@@ -1,0 +1,1 @@
+Bridge evcc:server:demo "evcc" [ host="host.docker.internal", port=7070 ]

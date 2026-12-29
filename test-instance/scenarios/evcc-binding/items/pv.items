@@ -1,0 +1,8 @@
+// Channels of the real evcc binding. Approve the discovered things evcc:site:demo:site and evcc:loadpoint:demo:garage first.
+Number:Power          b1  { channel="evcc:site:demo:site:site-pv-power" }
+Number:Power          b2  { channel="evcc:site:demo:site:site-grid-power" }
+Number:Power          b3  { channel="evcc:site:demo:site:site-battery-power" }
+Number:Dimensionless  b4  { channel="evcc:site:demo:site:site-battery-soc" }
+Number:Energy         b6  { channel="evcc:site:demo:site:site-pv-energy" }
+Number:Energy         b7  { channel="evcc:site:demo:site:site-grid-energy" }
+Number:Power          b8  { channel="evcc:loadpoint:demo:garage:loadpoint-charge-power" }
