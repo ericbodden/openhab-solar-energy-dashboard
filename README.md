@@ -1,8 +1,8 @@
 # Solar Energy Dashboard
 
-<img align="right" src="doc/tour.gif" alt="Tour of the dashboard with sample data: live view, curves of a day, months and years" width="260" hspace="20" vspace="12">
+<img align="right" src="doc/tour.gif" alt="Tour of the dashboard with sample data: live view, curves of a day, months and years" width="286">
 
-<img src="doc/logo.svg" alt="Logo: a sun with a wave" width="96" height="96">
+<img align="left" src="doc/logo.svg" alt="Logo: a sun with a wave" width="96" height="96">
 
 **Your solar power at a glance. Install it, open it, done.**
 
