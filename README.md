@@ -1,16 +1,12 @@
 # Solar Energy Dashboard
 
+<img align="right" src="doc/tour.gif" alt="Tour of the dashboard with sample data: live view, curves of a day, months and years" width="260">
+
 <img src="doc/logo.svg" alt="Logo: a sun with a wave" width="96" height="96">
 
 **Your solar power at a glance. Install it, open it, done.**
 
 This add-on for openHAB shows where power is flowing right now and how much energy you generated, stored, used and exchanged with the grid, from a single day up to all years.
-
-<img src="doc/tour.gif" alt="Tour of the dashboard with sample data: live view, curves of a day, months and years" width="300">
-
-| Now | Day | Year |
-|-----|-----|------|
-| ![Power flow in the house](doc/live.png) | ![Curves of a day](doc/day.png) | ![Bars of a year](doc/year.png) |
 
 ## Why _this_ dashboard?
 
@@ -46,6 +42,12 @@ The page only talks to your own openHAB. No cloud, no extra account, and no comm
 - You want detailed statistics about charging your car, costs or CO₂: use the interface of evcc.
 - You want to design every pixel yourself or embed the flow between other widgets: use a widget from the marketplace.
 - You run openHAB older than 5.3, or several inverters whose values have to be added up: the dashboard does not support that yet.
+
+## Screenshots
+
+| Now | Day | Year |
+|-----|-----|------|
+| ![Power flow in the house](doc/live.png) | ![Curves of a day](doc/day.png) | ![Bars of a year](doc/year.png) |
 
 ## Features
 
