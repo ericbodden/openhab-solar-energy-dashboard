@@ -45,6 +45,7 @@ export const RULES = [
     [/^test-instance\/scenarios\/(evcc-binding|evcc-demo|double)\//, only("channels")],
     [/^test-instance\/evcc-demo\.json$/, only("channels")],
     // the CI itself
+    [/^\.github\/release-notes\.mjs$/, UNIT],
     [/^\.github\/workflows\/release\.yml$/, NONE],
     [/^\.github\/ISSUE_TEMPLATE\//, NONE]
 ];
