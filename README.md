@@ -73,10 +73,9 @@ The history covers what your persistence service has stored. If it already holds
 
 ## Installation
 
-The add-on is an alpha version in the Community Marketplace of openHAB.
+The add-on is in the Community Marketplace of openHAB.
 
-1. In the Main UI go to _Settings → Community Marketplace_ and switch on _Show Unpublished Entries_. This is only needed during the alpha phase.
-1. Open the _Add-on Store_, search for **Solar Energy Dashboard** and select _Install_.
+1. In the Main UI open the _Add-on Store_, search for **Solar Energy Dashboard** and select _Install_.
 1. Link items to the channels of your system as listed under [Automatic Detection](#automatic-detection), if you have not done so yet.
 1. Show the panel on the right with the icon in the upper right corner, and select **Solar Energy Dashboard** under _Other Apps_. The address is `http://<openhab>:8080/solarenergydashboard/index.html`.
 
