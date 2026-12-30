@@ -248,6 +248,21 @@ class DayCalculatorTest {
                 .get(BATTERY).get(0).value());
     }
 
+    /** Measured on an inverter whose "signed" battery power is always positive; its wide range register confirms the direction */
+    @Test
+    void theBalanceFindsTheDirectionOfAnUnsignedBattery() {
+        Assignment some = new Assignment(List.of("x"), 1, false);
+        Roles sungrow = new Roles("sungrow", Map.of(PV, some, GRID, some, BATTERY, some, HOME, some), Battery.BALANCE);
+        // PV, home, grid (+ = import), battery as reported (inverted by the profile), battery as it should be
+        double[][] measured = { { 236, 5267, 10351, -5320, -5320 }, { 741, 585, -1, -155, -155 }, { 778, 537, 1, -242, -242 },
+                { 517, 2034, 1, -1517, 1517 }, { 689, 1568, 6, -873, 873 }, { 602, 1495, 5, -888, 888 } };
+        for (double[] m : measured) {
+            Map<DashboardRole, Double> v = new EnumMap<>(Map.of(PV, m[0], HOME, m[1], GRID, m[2], BATTERY, m[3]));
+            PowerSeries.balance(sungrow, v);
+            assertEquals(m[4], v.get(BATTERY));
+        }
+    }
+
     @Test
     void unitsDecide() {
         assertEquals(1400, Values.read(new QuantityType<>("1.4 kW"), POWER_KIND));

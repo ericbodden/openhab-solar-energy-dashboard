@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { axis, condense, curve, gapOf, nearest } from "../src/main/resources/web/chart.js";
+import { axis, condense, curve, digits, gapOf, nearest } from "../src/main/resources/web/chart.js";
 import { pulse } from "../src/main/resources/web/live.js";
 
 const M = 60000;
@@ -43,4 +43,12 @@ test("costs of dirt", async () => {
     setTexts("en", {}, { cleanLoss: "{v}", cleanNow: "now" });
     assert.equal(dirtCosts({ cleanliness: 90, lastYear: 9600 }), "1,050");
     assert.equal(dirtCosts({ cleanliness: 90, lastYear: null }), "now");
+});
+
+test("labels of the axis differ, also for small values", () => {
+    assert.deepEqual([0.01, 0.05, 0.1, 0.5, 1, 20].map(digits), [2, 2, 1, 1, 0, 0]);
+    for (const max of [0.03, 0.12, 0.3, 0.7, 4, 90]) {
+        const { values, step } = axis(0, max), labels = values.map((v) => v.toFixed(digits(step)));
+        assert.equal(new Set(labels).size, labels.length, `${max}: ${labels}`);
+    }
 });

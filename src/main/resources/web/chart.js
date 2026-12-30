@@ -23,6 +23,9 @@ const resized = (chart) => chart.el.clientWidth !== chart.width || (layout() ===
 const POWER = ["home", "pv", "battery", "grid"];
 const AREA = { home: [0.34, 0.2], pv: [0.24, 0.02] }; // opacity at the top and at the zero line
 
+/** Decimal places that tell the grid values apart */
+export const digits = (step) => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+
 /** Round grid values (always with zero); the axis ends just behind the data to waste no space. */
 export const axis = (min, max, target = 5) => {
     const range = Math.max(max - min, 0.5);
@@ -194,12 +197,12 @@ export class DayChart {
         s += `</defs><text class="title" x="16" y="${flat ? 12 : 18}">${text("powerIn")}</text>`;
         if (this.withSoc) s += `<text class="title" x="16" y="${this.topSoc - (flat ? 9 : 14)}">${text("socIn")}</text>`;
 
-        const digits = this.axisNow.step < 1 ? 1 : 0;
+        const places = digits(this.axisNow.step);
         const line = (y, label, zero) => `<line x1="${this.left}" x2="${end}" y1="${y}" y2="${y}" stroke="var(--${zero ? "zero" : "lines"})"/><text x="${this.left - 7}" y="${y + 4}" text-anchor="end">${label}</text>`;
         this.axisNow.values.forEach((v) => {
             const y = this.y(v);
             if (y < this.top - 1 || y > this.top + this.height + 1) return;
-            s += line(y, num(Math.abs(v) < 1e-9 ? 0 : v, digits).replace("-", "−"), Math.abs(v) < 1e-9);
+            s += line(y, num(Math.abs(v) < 1e-9 ? 0 : v, places).replace("-", "−"), Math.abs(v) < 1e-9);
         });
         if (this.withSoc) [0, 50, 100].forEach((v) => { s += line(this.ySoc(v), v, v === 0); });
 
@@ -340,7 +343,7 @@ export class BarChart {
         this.axisNow.values.forEach((v) => {
             const yy = y(v);
             if (yy < top - 1) return;
-            s += `<line x1="${this.left}" x2="${end}" y1="${yy}" y2="${yy}" stroke="var(--${v === 0 ? "zero" : "lines"})"/><text x="${this.left - 7}" y="${yy + 4}" text-anchor="end">${num(v, this.axisNow.step < 1 ? 1 : 0)}</text>`;
+            s += `<line x1="${this.left}" x2="${end}" y1="${yy}" y2="${yy}" stroke="var(--${v === 0 ? "zero" : "lines"})"/><text x="${this.left - 7}" y="${yy + 4}" text-anchor="end">${num(v, digits(this.axisNow.step))}</text>`;
         });
         const room = Math.max(...this.list.map((e) => e.label.length)) * 7.5 + 10;
         const every = [1, 2, 5, 10].find((n) => n * this.field >= room) || 10;
